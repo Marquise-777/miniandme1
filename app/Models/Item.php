@@ -22,6 +22,6 @@ class Item extends Model
     // Item → Categories (Many-to-Many)
     public function categories()
     {
-        return $this->belongsToMany(Category::class);
+        return $this->belongsToMany(Category::class, 'category__items');
     }
 }
