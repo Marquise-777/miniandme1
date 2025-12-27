@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ItemVariantResource extends Resource
 {
@@ -23,9 +24,18 @@ class ItemVariantResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'display_name';
 
+    protected static ?string $navigationLabel = 'Item Variants';
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->with(['item', 'sizes', 'colors']);
+    }
+
+
     public static function form(Schema $schema): Schema
     {
-        return ItemVariantForm::configure($schema);
+        return $schema->schema(ItemVariantForm::schema());
     }
 
     public static function table(Table $table): Table
