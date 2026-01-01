@@ -11,16 +11,12 @@ class Order extends Model
         'client_name',
         'client_contact',
         'sub_total',
-        'vat',
         'discount',
         'grand_total',
         'paid',
         'due',
         'payment_type',
         'payment_status',
-        'payment_place',
-        'gstn',
-        'order_status',
         'user_id',
     ];
 

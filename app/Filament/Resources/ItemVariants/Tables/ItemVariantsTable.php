@@ -9,6 +9,7 @@ use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 
 class ItemVariantsTable
 {
@@ -16,6 +17,12 @@ class ItemVariantsTable
     {
         return $table
             ->columns([
+                ImageColumn::make('item.item_image')
+                    ->label('Image')
+                    ->square()
+                    ->height(50)
+                    ->toggleable(),
+
                 TextColumn::make('item.item_name')
                     ->label('Item')
                     ->searchable()

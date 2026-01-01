@@ -2,65 +2,126 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Models\Item_Variant;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Form;
+use Filament\Schemas\Components\Grid as ComponentsGrid;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
+
 
 class OrderForm
 {
-    public static function configure(Schema $schema): Schema
+    public static function schema(): array
     {
-        return $schema
-            ->components([
+        return [
+            // header, repeater, totals (unchanged)
+            /* =====================
+             * Order Header
+             * ===================== */
+            ComponentsGrid::make(3)->schema([
                 DatePicker::make('order_date')
+                    ->default(now())
                     ->required(),
-                TextInput::make('client_name')
-                    ->default(null),
-                TextInput::make('client_contact')
-                    ->default(null),
+
+                TextInput::make('client_name'),
+
+                TextInput::make('client_contact'),
+            ]),
+
+            /* =====================
+             * Order Items
+             * ===================== */
+            Repeater::make('items')
+                ->relationship()
+                ->label('Order Items')
+                ->schema([
+                    Select::make('item_variant_id')
+                        ->label('Product')
+                        ->relationship('itemVariant', 'id')
+                        ->searchable()
+                        ->preload()
+                        ->getOptionLabelFromRecordUsing(
+                            fn($record) => $record->display_name
+                        )
+                        ->afterStateUpdated(function ($state, callable $set) {
+                            $variant = Item_Variant::find($state);
+
+                            if ($variant) {
+                                $set('rate', $variant->price);
+                                $set('available_stock', $variant->stock);
+                                $set('quantity', 1);
+                                $set('total', $variant->price);
+                            }
+                        })
+                        ->required(),
+
+                    TextInput::make('rate')
+                        ->disabled()
+                        ->dehydrated(),
+
+                    TextInput::make('available_stock')
+                        ->label('Available')
+                        ->disabled()
+                        ->dehydrated(false),
+
+                    TextInput::make('quantity')
+                        ->numeric()
+                        ->default(1)
+                        ->reactive()
+                        ->afterStateUpdated(function ($state, callable $get, callable $set) {
+                            $rate = $get('rate') ?? 0;
+                            $set('total', $rate * (int) $state);
+                        })
+                        ->required(),
+
+                    TextInput::make('total')
+                        ->disabled()
+                        ->dehydrated(),
+                ])
+                ->columns(5)
+                ->reactive(),
+
+            /* =====================
+             * Totals
+             * ===================== */
+            ComponentsGrid::make(3)->schema([
                 TextInput::make('sub_total')
-                    ->required()
-                    ->numeric()
-                    ->default(0.0),
-                TextInput::make('vat')
-                    ->required()
-                    ->numeric()
-                    ->default(0.0),
+                    ->disabled()
+                    ->dehydrated()
+                    ->default(0),
+
                 TextInput::make('discount')
-                    ->required()
                     ->numeric()
-                    ->default(0.0),
+                    ->default(0)
+                    ->reactive(),
+
                 TextInput::make('grand_total')
-                    ->required()
-                    ->numeric()
-                    ->default(0.0),
+                    ->disabled()
+                    ->dehydrated(),
+            ]),
+
+            ComponentsGrid::make(3)->schema([
                 TextInput::make('paid')
-                    ->required()
                     ->numeric()
-                    ->default(0.0),
+                    ->default(0)
+                    ->reactive(),
+
                 TextInput::make('due')
-                    ->required()
-                    ->numeric()
-                    ->default(0.0),
-                TextInput::make('payment_type')
-                    ->numeric()
-                    ->default(null),
-                TextInput::make('payment_status')
-                    ->numeric()
-                    ->default(null),
-                TextInput::make('payment_place')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
-                TextInput::make('gstn')
-                    ->default(null),
-                TextInput::make('order_status')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
-                TextInput::make('user_id')
-                    ->required()
-                    ->numeric(),
-            ]);
+                    ->disabled()
+                    ->dehydrated(),
+
+                Select::make('payment_type')
+                    ->options([
+                        'cash' => 'Cash',
+                        'online' => 'Online',
+                    ])
+                    ->required(),
+            ]),
+        ];
     }
 }
