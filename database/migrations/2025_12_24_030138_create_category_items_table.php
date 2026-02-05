@@ -11,14 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('item__variants', function (Blueprint $table) {
-            $table->id();
+        Schema::create('category_items', function (Blueprint $table) {
             $table->foreignId('item_id')->constrained()->cascadeOnDelete();
-            $table->string('sku')->unique()->nullable();
-            $table->decimal('price', 10, 2);
-            $table->integer('stock')->default(0);
-            $table->boolean('active')->default(true);
-            $table->timestamps();
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->primary(['item_id', 'category_id']);
         });
     }
 
@@ -27,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('item__variants');
+        Schema::dropIfExists('category__items');
     }
 };

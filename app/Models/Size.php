@@ -11,6 +11,6 @@ class Size extends Model
     // Size → Variants
     public function itemVariants()
     {
-        return $this->belongsToMany(Item_Variant::class);
+        return $this->belongsToMany(ItemVariant::class);
     }
 }

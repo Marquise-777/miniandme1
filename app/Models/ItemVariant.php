@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 
-class Item_Variant extends Model
+class ItemVariant extends Model
 {
     protected $fillable = [
         'item_id',
@@ -83,7 +83,7 @@ class Item_Variant extends Model
     {
         return $this->belongsToMany(
             Size::class,
-            'item__variant__sizes',   // ← your actual table name
+            'item_variant_sizes',   // ← your actual table name
             'item_variant_id',
             'size_id'
         );
@@ -93,7 +93,7 @@ class Item_Variant extends Model
     {
         return $this->belongsToMany(
             Color::class,
-            'item__variant__colors',  // ← your actual table name
+            'item_variant_colors',  // ← your actual table name
             'item_variant_id',
             'color_id'
         );
@@ -103,6 +103,11 @@ class Item_Variant extends Model
     // Variant → Order Items
     public function orderItems()
     {
-        return $this->hasMany(Order_Item::class);
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function combinations()
+    {
+        return $this->hasMany(ItemVariantCombination::class);
     }
 }

@@ -16,12 +16,12 @@ class Item extends Model
     // Item → Variants
     public function variants()
     {
-        return $this->hasMany(Item_Variant::class);
+        return $this->hasMany(ItemVariant::class);
     }
 
     // Item → Categories (Many-to-Many)
     public function categories()
     {
-        return $this->belongsToMany(Category::class, 'category__items');
+        return $this->belongsToMany(Category::class, 'category_items');
     }
 }

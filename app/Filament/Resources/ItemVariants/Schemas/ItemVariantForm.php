@@ -58,13 +58,11 @@ class ItemVariantForm
 
                 TextInput::make('price')
                     ->numeric()
-                    ->required()
+                    ->nullable()
+                    ->helperText('Default price (can be overridden per combination)')
                     ->prefix('₹'),
 
-                TextInput::make('stock')
-                    ->numeric()
-                    ->default(0)
-                    ->required(),
+              
 
             ]),
         ];

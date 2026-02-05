@@ -7,18 +7,26 @@ use App\Filament\Resources\ItemVariants\Pages\EditItemVariant;
 use App\Filament\Resources\ItemVariants\Pages\ListItemVariants;
 use App\Filament\Resources\ItemVariants\Schemas\ItemVariantForm;
 use App\Filament\Resources\ItemVariants\Tables\ItemVariantsTable;
-use App\Models\Item_Variant;
 use App\Models\ItemVariant;
+
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use App\Models\ItemVariantCombination;
+use Filament\Actions;
+use Filament\Notifications\Notification;
+use App\Filament\Resources\ItemVariants\RelationManagers\ItemVariantCombinationsRelationManager;
+
+
+
+
 
 class ItemVariantResource extends Resource
 {
-    protected static ?string $model = Item_Variant::class;
+    protected static ?string $model = ItemVariant::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
@@ -46,9 +54,11 @@ class ItemVariantResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ItemVariantCombinationsRelationManager::class,
         ];
     }
+
+
 
     public static function getPages(): array
     {

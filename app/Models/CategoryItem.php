@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Item_Variant_Size extends Model
+class CategoryItem extends Model
 {
     //
 }

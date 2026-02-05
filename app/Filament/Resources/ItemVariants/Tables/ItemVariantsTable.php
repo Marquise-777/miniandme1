@@ -51,8 +51,6 @@ class ItemVariantsTable
                     ->money('INR')
                     ->sortable(),
 
-                TextColumn::make('stock')
-                    ->sortable(),
 
                 IconColumn::make('active')
                     ->boolean()

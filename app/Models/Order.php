@@ -27,7 +27,7 @@ class Order extends Model
     // Order → Items
     public function items()
     {
-        return $this->hasMany(Order_Item::class);
+        return $this->hasMany(OrderItem::class);
     }
 
     // Order → User (Cashier/Admin)

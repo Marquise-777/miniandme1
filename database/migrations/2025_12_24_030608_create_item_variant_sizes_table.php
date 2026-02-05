@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('item__variant__sizes', function (Blueprint $table) {
-            $table->foreignId('item_variant_id')->constrained('item__variants')->cascadeOnDelete();
+        Schema::create('item_variant_sizes', function (Blueprint $table) {
+            $table->foreignId('item_variant_id')->constrained('item_variants')->cascadeOnDelete();
             $table->foreignId('size_id')->constrained('sizes')->cascadeOnDelete();
             $table->primary(['item_variant_id', 'size_id']);
         });
@@ -23,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('item__variant__sizes');
+        Schema::dropIfExists('item_variant_sizes');
     }
 };

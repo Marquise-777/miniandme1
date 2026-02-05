@@ -4,7 +4,7 @@ namespace App\Filament\Resources\ItemVariants\Pages;
 
 use App\Filament\Resources\ItemVariants\ItemVariantResource;
 use Filament\Resources\Pages\CreateRecord;
-use App\Models\Item_Variant;
+use App\Models\ItemVariant;
 use Illuminate\Validation\ValidationException;
 
 class CreateItemVariant extends CreateRecord
@@ -20,7 +20,7 @@ class CreateItemVariant extends CreateRecord
 
         // Check for duplicate combination
         if (!empty($sizeIds) && !empty($colorIds)) {
-            if (Item_Variant::combinationExists(
+            if (ItemVariant::combinationExists(
                 $data['item_id'],
                 $sizeIds,
                 $colorIds
@@ -43,7 +43,7 @@ class CreateItemVariant extends CreateRecord
 
         // Generate and save SKU only if it's empty
         if (empty($this->record->sku) && !empty($sizeIds) && !empty($colorIds)) {
-            $sku = Item_Variant::generateSku(
+            $sku = ItemVariant::generateSku(
                 $this->record->item_id,
                 $sizeIds,
                 $colorIds

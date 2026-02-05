@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\ItemVariants\Pages;
 
 use App\Filament\Resources\ItemVariants\ItemVariantResource;
-use Filament\Actions\DeleteAction;
-use App\Models\Item_Variant;
+use App\Models\ItemVariantCombination;
+use Filament\Actions;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Validation\ValidationException;
 
 class EditItemVariant extends EditRecord
 {
@@ -15,47 +15,48 @@ class EditItemVariant extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            Actions\Action::make('generateCombinations')
+                ->label('Generate Combinations')
+                ->requiresConfirmation()
+                ->action(function () {
+                    $variant = $this->record;
+
+                    if ($variant->sizes->isEmpty() || $variant->colors->isEmpty()) {
+                        Notification::make()
+                            ->title('Please select sizes and colors first')
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    foreach ($variant->sizes as $size) {
+                        foreach ($variant->colors as $color) {
+                            ItemVariantCombination::firstOrCreate(
+                                [
+                                    'item_variant_id' => $variant->id,
+                                    'size_id' => $size->id,
+                                    'color_id' => $color->id,
+                                ],
+                                [
+                                    'sku' => strtoupper(
+                                        ($variant->sku ?? 'VAR-' . $variant->id)
+                                            . '-' . $size->name
+                                            . '-' . $color->name
+                                    ),
+                                    'price' => $variant->price ?? 0,
+                                    'stock' => 0,
+                                    'is_active' => true,
+                                ]
+                            );
+                        }
+                    }
+
+                    Notification::make()
+                        ->title('Variant combinations generated')
+                        ->success()
+                        ->send();
+                }),
         ];
-    }
-
-    protected function mutateFormDataBeforeSave(array $data): array
-    {
-        // Get sizes and colors from form state
-        $formState = $this->form->getState();
-        $sizeIds = $formState['sizes'] ?? [];
-        $colorIds = $formState['colors'] ?? [];
-
-        // Check for duplicate combination (excluding current record)
-        if (!empty($sizeIds) && !empty($colorIds)) {
-            if (Item_Variant::combinationExists(
-                $data['item_id'],
-                $sizeIds,
-                $colorIds,
-                $this->record->id
-            )) {
-                throw ValidationException::withMessages([
-                    'sizes' => 'This size & color combination already exists for this item.',
-                ]);
-            }
-        }
-
-        return $data;
-    }
-
-    protected function afterSave(): void
-    {
-        // Get sizes and colors from form state
-        $formState = $this->form->getState();
-        $sizeIds = $formState['sizes'] ?? [];
-        $colorIds = $formState['colors'] ?? [];
-
-        // Sync relationships
-        if (!empty($sizeIds)) {
-            $this->record->sizes()->sync($sizeIds);
-        }
-        if (!empty($colorIds)) {
-            $this->record->colors()->sync($colorIds);
-        }
     }
 }

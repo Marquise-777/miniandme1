@@ -14,6 +14,6 @@ class Color extends Model
     // Color → Variants
     public function itemVariants()
     {
-        return $this->belongsToMany(Item_Variant::class);
+        return $this->belongsToMany(ItemVariant::class);
     }
 }
