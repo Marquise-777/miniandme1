@@ -46,11 +46,20 @@ class User extends Authenticatable
         ];
     }
 
-    
+
 
     // User → Orders
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isCashier(): bool
+    {
+        return $this->role === 'cashier';
     }
 }

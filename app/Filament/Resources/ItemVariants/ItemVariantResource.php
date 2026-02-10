@@ -19,20 +19,23 @@ use App\Models\ItemVariantCombination;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use App\Filament\Resources\ItemVariants\RelationManagers\ItemVariantCombinationsRelationManager;
-
-
-
-
+use Illuminate\Support\Facades\Auth;
 
 class ItemVariantResource extends Resource
 {
     protected static ?string $model = ItemVariant::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquaresPlus;
 
     protected static ?string $recordTitleAttribute = 'display_name';
 
     protected static ?string $navigationLabel = 'Item Variants';
+
+    public static function canViewAny(): bool
+    {
+        return Auth::check() && Auth::user()->role === 'admin';
+    }
+
 
     public static function getEloquentQuery(): Builder
     {

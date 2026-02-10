@@ -13,14 +13,21 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class SizeResource extends Resource
 {
     protected static ?string $model = Size::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsPointingOut;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function canViewAny(): bool
+    {
+        return Auth::check() && Auth::user()->role === 'admin';
+    }
+
 
     public static function form(Schema $schema): Schema
     {
@@ -43,7 +50,7 @@ class SizeResource extends Resource
     {
         return [
             'index' => ListSizes::route('/'),
-            // 'create' => CreateSize::route('/create'),
+            'create' => CreateSize::route('/create'),
             'edit' => EditSize::route('/{record}/edit'),
         ];
     }

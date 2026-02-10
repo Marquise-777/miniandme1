@@ -35,20 +35,42 @@ class ItemVariantForm
 
             ComponentsGrid::make(2)->schema([
 
-                MultiSelect::make('sizes')
-                    ->relationship('sizes', 'name')
+                Select::make('sizes')
                     ->label('Sizes')
-                    ->preload()
+                    ->relationship('sizes', 'name')
+                    ->multiple()
                     ->searchable()
-                    ->required(),
+                    ->preload()
+
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Size name')
+                            ->required()
+                            ->unique(ignoreRecord: true),
+                    ])
+
+                    ->createOptionUsing(function (array $data) {
+                        return \App\Models\Size::create($data)->id;
+                    }),
 
 
-                MultiSelect::make('colors')
-                    ->relationship('colors', 'name')
+                Select::make('colors')
                     ->label('Colors')
-                    ->preload()
+                    ->relationship('colors', 'name')
+                    ->multiple()
                     ->searchable()
-                    ->required(),
+                    ->preload()
+
+                    ->createOptionForm([
+                        TextInput::make('name')
+                            ->label('Color name')
+                            ->required()
+                            ->unique(ignoreRecord: true),
+                    ])
+
+                    ->createOptionUsing(function (array $data) {
+                        return \App\Models\Color::create($data)->id;
+                    }),
 
 
 
@@ -62,7 +84,7 @@ class ItemVariantForm
                     ->helperText('Default price (can be overridden per combination)')
                     ->prefix('₹'),
 
-              
+
 
             ]),
         ];

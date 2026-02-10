@@ -32,10 +32,23 @@ class ItemForm
 
 
             Select::make('categories')
+                ->label('Categories')
                 ->relationship('categories', 'name')
                 ->multiple()
+                ->searchable()
                 ->preload()
-                ->searchable(),
+
+                // 👇 THIS IS THE KEY PART
+                ->createOptionForm([
+                    TextInput::make('name')
+                        ->label('Category name')
+                        ->required()
+                        ->unique(ignoreRecord: true),
+                ])
+
+                ->createOptionUsing(function (array $data) {
+                    return \App\Models\Category::create($data)->id;
+                }),
 
             Toggle::make('active')
                 ->default(true),

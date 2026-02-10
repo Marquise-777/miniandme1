@@ -17,6 +17,7 @@ class ItemsTable
         return $table
             ->columns([
                 ImageColumn::make('item_image')
+                
                     ->label('Image')
                     ->square()
                     ->height(50)

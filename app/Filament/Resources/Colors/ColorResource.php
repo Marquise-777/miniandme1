@@ -13,14 +13,21 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class ColorResource extends Resource
 {
     protected static ?string $model = Color::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function canViewAny(): bool
+    {
+        return Auth::check() && Auth::user()->role === 'admin';
+    }
+
 
     public static function form(Schema $schema): Schema
     {
@@ -43,7 +50,7 @@ class ColorResource extends Resource
     {
         return [
             'index' => ListColors::route('/'),
-            // 'create' => CreateColor::route('/create'),
+            'create' => CreateColor::route('/create'),
             'edit' => EditColor::route('/{record}/edit'),
         ];
     }
